@@ -1,0 +1,21 @@
+{
+  "name": "dev-ecosystem",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI-Powered Developer Learning & Engineering Simulation Ecosystem",
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "docs": "echo \"Documentation site not yet configured\""
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "devDependencies": {
+    "pnpm": "^9.0.0",
+    "turbo": "^1.0.0"
+  }
+}
