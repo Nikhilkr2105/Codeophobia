@@ -14,7 +14,7 @@ The AI-Powered Developer Learning & Engineering Simulation Ecosystem is built on
 ## Technology Decisions and Justification
 
 ### Frontend
-- **Next.js 14+ with App Router**: Server-side rendering, static site generation, and API routes in one framework
+- **Next.js 15+ with App Router**: Server-side rendering, static site generation, native `next.config.ts`, and API routes in one framework (compatible with React 18.3+)
 - **React 18+**: Concurrent features, streaming, and improved performance
 - **TypeScript**: Type safety across the entire codebase, reducing runtime errors
 - **Tailwind CSS**: Utility-first styling with consistent design system
@@ -48,24 +48,23 @@ The AI-Powered Developer Learning & Engineering Simulation Ecosystem is built on
 ### Feature-Based Organization
 ```
 apps/web/
-├── components/
-│   ├── ui/          # shadcn/ui components
-│   ├── layout/      # Header, Sidebar, Footer
-│   ├── workspace/   # Monaco Editor and code workspace
-│   ├── simulator/   # Engineering simulator components
-│   └── passport/    # Developer Passport display
-├── pages/
-│   ├── /            # Landing page
-│   ├── /auth/       # Authentication flows
-│   ├── /dashboard/  # Main dashboard
-│   ├── /academies/  # Learning academies
-│   ├── /simulator/  # Engineering simulator
-│   └── /passport/   # Developer Passport
-├── hooks/           # Custom React hooks
-├── lib/             # Utilities and helpers
-├── stores/          # State management (Zustand or Jotai)
-├── types/           # Shared TypeScript types
-└── utils/           # Helper functions
+├── public/              # images, icons, illustrations, fonts
+├── src/
+│   ├── app/
+│   │   ├── (marketing)/ # /, /about, /pricing
+│   │   ├── (auth)/      # /login, /signup, /onboarding
+│   │   ├── (dashboard)/ # /dashboard, /roadmap, /learn, /learn/[courseId], /workspace, /ai-mentor, /simulator, /achievements, /passport, /profile
+│   │   ├── admin/       # /admin
+│   │   └── api/health/  # /api/health
+│   ├── components/      # ui, layout, dashboard, roadmap, learning, workspace, mentor, simulator, passport
+│   ├── features/        # auth, onboarding, roadmaps, courses, assessments, ai-mentor, code-editor, gamification, simulator, developer-passport
+│   ├── hooks/           # Custom React hooks
+│   ├── lib/             # Utilities and helpers
+│   ├── services/        # Typed API service clients
+│   ├── store/           # State management (Zustand or Context)
+│   ├── types/           # Local TypeScript types
+│   └── config/          # Frontend runtime configuration
+└── tests/               # unit, e2e
 ```
 
 ### Key Frontend Modules
@@ -83,12 +82,18 @@ apps/web/
 - Form state across authentication, onboarding, and profile management
 
 ### Routing Structure
-- `/auth/*` - Authentication and onboarding
+- `/`, `/about`, `/pricing` - Marketing pages
+- `/login`, `/signup`, `/onboarding` - Authentication and onboarding
 - `/dashboard` - Main hub with personalized content
-- `/academies/*` - Learning academy navigation
-- `/simulator/*` - Engineering simulator challenges
+- `/roadmap` - Adaptive learning roadmap
+- `/learn`, `/learn/[courseId]` - Learning Hub and course player
+- `/workspace` - Developer code workspace
+- `/ai-mentor` - AI Mentor interface
+- `/simulator` - Engineering simulator challenges
+- `/achievements` - Gamification and badges
 - `/passport` - Developer Passport view
 - `/profile` - User profile management
+- `/admin` - Admin portal (RBAC `admin`)
 
 ## Backend Architecture
 
@@ -102,38 +107,21 @@ apps/web/
 ### Module Structure
 ```
 apps/api/
-├── routers/
-│   ├── auth.py        # Authentication and registration
-│   ├── onboarding.py  # Skill assessment and profile
-│   ├── academies.py   # Academy and course management
-│   ├── quizzes.py     # Quiz and checkpoint endpoints
-│   ├── ai_mentor.py   # AI Mentor interactions
-│   ├── workspace.py   # Developer workspace operations
-│   ├── simulator.py   # Engineering simulator missions
-│   ├── passport.py    # Developer Passport management
-│   └── gamification.py # XP, levels, achievements
-├── models/          # SQLAlchemy models
-├── schemas/         # Pydantic schemas for API requests/responses
-├── services/        # Business logic services
-│   ├── adaptive_engine.py  # Learning roadmap adaptation
-│   ├── ai_service.py       # LLM integration layer
-│   ├── simulator_service.py # Engineering simulator logic
-│   ├── gamification_service.py # XP and achievement tracking
-│   └── repository_service.py # Practice repository management
-├── repositories/    # Database access layer
-├── integrations/    # External service integrations
-│   ├── youtube.py        # Authorized YouTube embedding
-│   ├── lms.py            # Learning management system
-│   └── auth_providers.py # OAuth and SSO
-├── core/
-│   ├── config.py        # Application configuration
-│   ├── security.py      # Authentication and authorization
-│   └── constants.py      # Shared constants
-├── db/
-│   ├── base.py          # Database session management
-│   ├── migrations/      # Alembic migration files
-│   └── seeds/           # Initial data seeds
-└── test/              # Backend test suite
+├── app/
+│   ├── main.py          # FastAPI entrypoint
+│   ├── core/            # config, security, logging, database
+│   ├── api/
+│   │   ├── router.py    # Aggregated API v1 router
+│   │   └── v1/          # auth, users, onboarding, roadmaps, courses, lessons, assessments, mentor, workspace, simulator, gamification, passport
+│   ├── models/          # user, course, lesson, roadmap, assessment, progress, achievement, project
+│   ├── schemas/         # user, course, roadmap, assessment, mentor, progress
+│   ├── services/        # auth_service, roadmap_service, learning_service, assessment_service, progress_service, passport_service
+│   ├── modules/         # adaptive_learning, ai_mentor, simulator, gamification
+│   ├── repositories/    # Database access layer
+│   ├── integrations/    # llm, supabase, youtube
+│   ├── utils/           # Shared backend utilities
+│   └── tests/           # Backend test suite (pytest)
+└── migrations/          # Alembic migration directory
 ```
 
 ### Core Services
@@ -228,7 +216,7 @@ WorkspaceState --------- has_many ------- CodeSnapshot
 
 #### Base URL Structure
 ```
-BASE_URL: https://api.dev-ecosystem.com/v1
+BASE_URL: https://api.codeophobia.dev/api/v1
 Authentication: Bearer JWT tokens
 Content-Type: application/json
 ```
@@ -307,7 +295,7 @@ Content-Type: application/json
 - **Algorithm**: HS256 (HMAC with SHA256)
 - **Secret key**: Environment variable, rotated periodically
 - **Expiry**: 15 minutes access token, 7 days refresh token
-- **Issuer**: dev-ecosystem.com
+- **Issuer**: codeophobia.dev *(placeholder — verify production domain before launch)*
 - **Audience**: learner, mentor, simulator, passport
 
 #### Role-Based Access Control

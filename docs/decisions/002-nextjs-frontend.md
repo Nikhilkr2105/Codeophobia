@@ -64,3 +64,7 @@ Use **Next.js 14+ with App Router** as the frontend framework, paired with **Rea
 ---
 
 *Documented: 2026-12-22*
+
+## Amendment (Pre-Flight Audit, 2026-12-22)
+- Minimum Next.js version updated from **14+** to **15+** (keeping **React 18.3+** compatibility) to support native `next.config.ts` and async route params (`Promise<{ courseId: string }>`) in `apps/web/`.
+- The core architectural decision (Next.js App Router + TypeScript + Tailwind CSS) remains unchanged.

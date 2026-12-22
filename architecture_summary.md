@@ -8,7 +8,7 @@ This document provides a comprehensive summary of the architecture and implement
 ### 1. Directory Structure
 The project follows a modular monorepo structure with clear separation of concerns:
 
-- **DEV-ECOSYSTEM/** - Root directory
+- **codeophobia/** - Root directory
   - **apps/** - Applications (web frontend, api backend)
   - **packages/** - Shared packages (types, UI components, config, validation)
   - **content/** - Educational content organization (academies, courses, roadmaps, challenges)

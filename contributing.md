@@ -158,7 +158,7 @@ Include:
 - Alternatives considered
 
 ### Security Issues
-Report security issues to security@dev-ecosystem.com
+Report security issues to security@codeophobia.dev *(placeholder — verify domain ownership before launch)*
 Do not create public issues for security vulnerabilities.
 
 ## Community

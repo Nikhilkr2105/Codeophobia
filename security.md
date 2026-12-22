@@ -162,7 +162,7 @@ Security is a foundational requirement for the AI-Powered Developer Learning & E
 ## Security Incident Reporting
 
 ### Reporting Process
-- **Internal Reporting**: Via security@dev-ecosystem.com
+- **Internal Reporting**: Via security@codeophobia.dev *(placeholder — verify domain ownership before launch)*
 - **Public Disclosure**: Coordinated through official channels
 - **User Notification**: Timely notification of data breaches
 

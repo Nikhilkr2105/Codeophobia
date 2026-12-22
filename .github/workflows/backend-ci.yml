@@ -1,7 +1,7 @@
 name: Backend CI
 
-# NOTE: An existing unified workflow (.github/workflows/ci.yml) is preserved in the repo.
-# TODO: Consolidate with ci.yml once backend tests and linting rules are populated.
+# Path-filtered backend CI workflow.
+# Manual full-stack verification is preserved in .github/workflows/ci.yml (workflow_dispatch).
 
 on:
   push:
@@ -18,6 +18,21 @@ on:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: codeophobia_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/codeophobia_test
     defaults:
       run:
         working-directory: apps/api

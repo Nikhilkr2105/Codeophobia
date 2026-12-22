@@ -1,5 +1,5 @@
 {
-  "name": "dev-ecosystem",
+  "name": "codeophobia",
   "version": "1.0.0",
   "private": true,
   "description": "AI-Powered Developer Learning & Engineering Simulation Ecosystem",
@@ -9,6 +9,10 @@
     "lint": "pnpm -r lint",
     "test": "pnpm -r test",
     "docs": "echo \"Documentation site not yet configured\""
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
   },
   "workspaces": [
     "apps/*",

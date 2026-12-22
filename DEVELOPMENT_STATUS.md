@@ -32,7 +32,7 @@ All authoritative documents exist and are internally consistent:
 - `security.md` — Security Document
 - `README.md` — Project Overview
 
-### Implementation Status: 🏗️ ARCHITECTURE SCAFFOLDED (Pre-Feature Implementation)
+### Implementation Status: ✅ PRE-FLIGHT AUDIT COMPLETE (Ready for Phase 0 Dependency Installation)
 
 | Component | Status | Notes |
 |-----------|--------|-------|
@@ -51,16 +51,16 @@ All authoritative documents exist and are internally consistent:
 | **docs/** | ✅ Mapped & Preserved | ADRs 001–009 + design docs preserved; `docs/README.md` maps reference doc names to authoritative root `.md` files (no duplicates created) |
 | **.github/workflows/** | 🟡 Scaffolded | Existing `ci.yml` preserved; `frontend-ci.yml` and `backend-ci.yml` scaffolds added |
 
-> See [ARCHITECTURE_RECONCILIATION.md](./ARCHITECTURE_RECONCILIATION.md) and [ARCHITECTURE_COMPLETION_REPORT.md](./ARCHITECTURE_COMPLETION_REPORT.md) for full details and open items requiring review.
+> See [ARCHITECTURE_RECONCILIATION.md](./ARCHITECTURE_RECONCILIATION.md), [ARCHITECTURE_COMPLETION_REPORT.md](./ARCHITECTURE_COMPLETION_REPORT.md), and [docs/PHASE_0_PREFLIGHT_REPORT.md](./docs/PHASE_0_PREFLIGHT_REPORT.md) for full details.
 
 ### Remaining Critical Artifacts (Before Feature Development)
-- No `node_modules` — dependencies not installed (`pnpm install` not yet run)
+- No `node_modules` — dependencies not installed (`pnpm install` awaiting approval)
 - No `.env` / `.env.local` — local environment files not created from `.env.example`
-- No `pnpm-lock.yaml` — lockfile not generated
+- No `pnpm-lock.yaml` — lockfile not generated (`.gitignore` fixed so it will be committed)
 - Alembic not yet initialized (`alembic init -t async migrations` pending Phase 1)
 - Test runners (Jest, Playwright, pytest) not yet installed/configured
 - Docker image builds & CI workflows not yet executed against installed dependencies
-- Root `package.json` name (`dev-ecosystem`), `.gitignore` (`pnpm-lockfile`), and duplicate `ci.yml` vs split workflows flagged for review in `ARCHITECTURE_RECONCILIATION.md`
+- Pre-launch advisories tracked in `docs/PHASE_0_PREFLIGHT_REPORT.md` §7 (domain ownership for `codeophobia.dev`, `passlib`/`python-jose` review, `Dockerfile.web` standalone runner stage, ESLint 9 TS rules)
 
 ---
 
@@ -111,7 +111,7 @@ All authoritative documents exist and are internally consistent:
 ```
 codeophobia/
 ├── apps/
-│   ├── web/                 # Next.js 14+ frontend (EMPTY)
+│   ├── web/                 # Next.js 15+ frontend (scaffolded, not installed)
 │   └── api/                 # FastAPI backend (EMPTY)
 ├── packages/
 │   ├── shared-types/        # TypeScript/Python shared types (EMPTY)
@@ -424,7 +424,7 @@ The Codeophobia project is **well-architected on paper** with comprehensive docu
 ### Strengths
 1. **Documentation-First Approach** — All decisions documented before code; reduces rework
 2. **Clear Separation of Concerns** — Monorepo with distinct apps/packages; frontend/backend decoupled via API contracts
-3. **Modern Tech Stack** — Next.js 14 App Router, FastAPI async, SQLAlchemy 2.0, Pydantic v2, Tailwind, shadcn/ui
+3. **Modern Tech Stack** — Next.js 15+ App Router (React 18.3+), FastAPI async, SQLAlchemy 2.0, Pydantic v2, Tailwind 3.4, shadcn/ui
 4. **AI-Native Design** — Mentor levels progressively structured; provider abstraction; structured outputs via Instructor
 5. **Security by Design** — Argon2id, JWT with short expiry, RBAC, rate limiting, RLS, sandboxed execution
 6. **Phased Roadmap** — Realistic MVP scope; clear dependencies; P0/P1/P2 prioritization
@@ -458,4 +458,4 @@ The Codeophobia project is **well-architected on paper** with comprehensive docu
 
 ---
 
-**Status**: Documentation complete and repository architecture scaffolded to match the reference architecture. Dependencies not installed and feature implementation not started. Awaiting next instruction.
+**Status**: Documentation reconciled, architecture scaffolded, and Phase 0 pre-flight audit complete (`INC-01`–`INC-09` resolved). Dependencies not installed and feature implementation not started. Awaiting approval to start Phase 0 dependency installation.

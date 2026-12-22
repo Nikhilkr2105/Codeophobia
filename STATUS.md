@@ -1,4 +1,8 @@
-# Project Status
+# Project Status (Historical Documentation-First Snapshot)
+
+> [!NOTE]
+> For current, actively maintained project status, see [DEVELOPMENT_STATUS.md](./DEVELOPMENT_STATUS.md).
+> This file is preserved as a historical record of the documentation-first milestone.
 
 ## ✅ COMPLETED
 
@@ -29,9 +33,9 @@
 - **009**: Developer Passport Verification Strategy (chosen: tiered verification system)
 
 ### Project Structure
-- Complete modular monorepo structure created
-- All required directories and files in place
-- Documentation organized and accessible
+- Documentation foundation completed and organized
+- Full modular monorepo architecture scaffolded (see [ARCHITECTURE_COMPLETION_REPORT.md](./ARCHITECTURE_COMPLETION_REPORT.md))
+- Dependencies not yet installed and feature implementation not started
 
 ## 📌 NEXT PHASE
 **Phase 1 Implementation (MVP)** is ready to begin:

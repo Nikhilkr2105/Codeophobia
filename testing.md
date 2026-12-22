@@ -33,7 +33,7 @@ The AI-Powered Developer Learning & Engineering Simulation Ecosystem requires co
 
 ### Test Structure
 ```
-apps/api/tests/
+apps/api/app/tests/
 ├── unit/
 │   ├── test_adaptive_engine.py
 │   ├── test_gamification_service.py
@@ -46,7 +46,7 @@ apps/api/tests/
 │   ├── test_academies_endpoints.py
 │   ├── test_quiz_endpoints.py
 │   ├── test_simulator_endpoints.py
-│   ┟── ...
+│   └── ...
 ├── e2e/
 │   ├── test_onboarding_journey.py
 │   ├── test_learning_journey.py
@@ -93,23 +93,14 @@ async def test_register_user_success(client):
 ### Test Structure
 ```
 apps/web/tests/
-├── components/
-│   ├── dashboard.test.tsx
-│   ├── roadmap.test.tsx
-│   ├── ai-mentor.test.tsx
-│   ├── workspace.test.tsx
+├── unit/
+│   ├── components/
+│   ├── hooks/
 │   └── ...
-├── hooks/
-│   ├── use-auth.test.ts
-│   ├── use-progress.test.ts
-│   └── ...
-├── e2e/
-│   ├── onboarding.spec.ts
-│   ├── learning.spec.ts
-│   └── mission.spec.ts
-└── utils/
-    ├── test-utils.tsx
-    └── mocks/
+└── e2e/
+    ├── onboarding.spec.ts
+    ├── learning.spec.ts
+    └── mission.spec.ts
 ```
 
 ### Component Test Standards

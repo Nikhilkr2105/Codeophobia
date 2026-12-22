@@ -5,7 +5,7 @@ The API is a versioned RESTful service following OpenAPI 3.1 standards, providin
 
 ## Base URL
 ```
-https://api.dev-ecosystem.com/v1
+https://api.codeophobia.dev/api/v1
 ```
 
 ## Authentication

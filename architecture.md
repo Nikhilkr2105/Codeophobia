@@ -6,7 +6,7 @@ The AI-Powered Developer Learning & Engineering Simulation Ecosystem is built on
 ## Key Architectural Components
 
 ### 1. Modular Monorepo Structure
-- **Root Level**: DEV-ECOSYSTEM/
+- **Root Level**: codeophobia/
 - **Apps**: 
   - `web` (Next.js frontend)
   - `api` (FastAPI backend)
@@ -30,11 +30,12 @@ The AI-Powered Developer Learning & Engineering Simulation Ecosystem is built on
 ### 2. Frontend Architecture (Next.js App Router)
 - **Feature-based organization** with clear separation of concerns
 - **Key directories**:
-  - `components/`: Reusable UI components organized by domain
-  - `pages/`: Route-based page organization
-  - `lib/`: Utilities and helpers
-  - `stores/`: State management (Zustand)
-  - `types/`: Shared TypeScript interfaces
+  - `src/app/`: App Router route groups (`(marketing)`, `(auth)`, `(dashboard)`), `admin/`, `api/health/`
+  - `src/components/`: Reusable UI components organized by domain
+  - `src/features/`: Feature-sliced modules
+  - `src/lib/`: Utilities and helpers
+  - `src/store/`: State management (Zustand/Context)
+  - `src/types/`: Shared TypeScript interfaces
 - **Monaco Editor integration** for code workspace
 - **Responsive design** with Tailwind CSS utility classes
 - **Accessibility-first** approach with proper ARIA attributes
@@ -140,7 +141,7 @@ The AI-Powered Developer Learning & Engineering Simulation Ecosystem is built on
 
 | Layer | Technology | Reason |
 |-------|------------|--------|
-| Frontend | Next.js 14+, React 18+, TypeScript, Tailwind CSS, Monaco Editor | Modern framework with excellent DX, component-based architecture, and editor integration |
+| Frontend | Next.js 15+, React 18.3+, TypeScript 5.6+, Tailwind CSS 3.4+, Monaco Editor | Modern framework with excellent DX, component-based architecture, native `next.config.ts` support, and editor integration |
 | Backend | Python 3.11+, FastAPI, Pydantic, SQLAlchemy | High performance, automatic API docs, type safety, and ORM capabilities |
 | Database | PostgreSQL with Supabase | Relational model with ACID compliance, JSONB support, and managed services |
 | AI | Provider-independent LLM abstraction layer | Future-proofing for multiple model providers |

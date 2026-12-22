@@ -1,7 +1,8 @@
 name: Frontend CI
 
-# NOTE: An existing unified workflow (.github/workflows/ci.yml) is preserved in the repo.
-# TODO: Consolidate with ci.yml once frontend dependencies and tests are installed.
+# Path-filtered frontend CI workflow.
+# Manual full-stack verification is preserved in .github/workflows/ci.yml (workflow_dispatch).
+# TODO: Remove `|| pnpm install` fallback once pnpm-lock.yaml is committed in Phase 0.
 
 on:
   push:
