@@ -1,12 +1,25 @@
 /**
  * Marketing landing page route (/).
- * TODO: Implement landing page per prd.md and docs/design-system.md.
+ * Built for Phase 2: Landing Page & Frontend Core
  */
+import { Navbar } from '@/components/landing/navbar';
+import { OrbitHero } from '@/components/landing/orbit-hero';
+import { ProblemSolutionSection } from '@/components/landing/problem-solution';
+import { EcosystemSection } from '@/components/landing/ecosystem-section';
+import { FeaturesDeepDive } from '@/components/landing/features-deep-dive';
+import { DeveloperPassportSection } from '@/components/landing/developer-passport';
+import { Footer } from '@/components/landing/footer';
+
 export default function HomePage() {
   return (
-    <main>
-      <h1>Codeophobia</h1>
-      <p>Landing page scaffold — feature implementation not started.</p>
+    <main className="flex flex-col min-h-screen">
+      <Navbar />
+      <OrbitHero />
+      <ProblemSolutionSection />
+      <EcosystemSection />
+      <FeaturesDeepDive />
+      <DeveloperPassportSection />
+      <Footer />
     </main>
   );
 }
