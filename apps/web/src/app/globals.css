@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Global stylesheet scaffold.
+ * TODO: Define CSS custom properties for design tokens from docs/design-system.md
+ * (dark default #0F172A / #1E293B, Deep Navy #0A192F, Electric Blue #0EA5E9).
+ */

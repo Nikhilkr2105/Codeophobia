@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codeophobia.dev/schemas/academy.schema.json",
+  "title": "Academy",
+  "type": "object",
+  "required": ["id", "slug", "name", "description", "order", "isActive"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "slug": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "description": { "type": "string" },
+    "order": { "type": "integer", "minimum": 0 },
+    "isActive": { "type": "boolean" },
+    "courseIds": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": false
+}

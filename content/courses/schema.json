@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codeophobia.dev/schemas/course.schema.json",
+  "title": "Course",
+  "type": "object",
+  "required": ["id", "academyId", "title", "description", "order", "isPublished"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "academyId": { "type": "string", "format": "uuid" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "description": { "type": "string" },
+    "order": { "type": "integer", "minimum": 0 },
+    "isPublished": { "type": "boolean" },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "order", "contentType"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "order": { "type": "integer", "minimum": 0 },
+          "contentType": { "type": "string", "enum": ["video", "quiz", "assignment", "challenge"] }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,31 @@
+# Codeophobia Web (Next.js) Dockerfile
+# TODO: Finalize standalone output build once dependencies and pnpm-lock.yaml are committed.
+
+FROM node:20-alpine AS base
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
+RUN corepack enable
+
+FROM base AS deps
+WORKDIR /app
+COPY pnpm-workspace.yaml package.json turbo.json ./
+COPY apps/web/package.json ./apps/web/package.json
+COPY packages/ ./packages/
+RUN pnpm install --filter web...
+
+FROM base AS builder
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+RUN pnpm --filter web build
+
+FROM node:20-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
+COPY --from=builder /app/apps/web/.next ./apps/web/.next
+COPY --from=builder /app/apps/web/public ./apps/web/public
+COPY --from=builder /app/apps/web/package.json ./apps/web/package.json
+USER nextjs
+EXPOSE 3000
+CMD ["npx", "next", "start", "apps/web", "-p", "3000"]

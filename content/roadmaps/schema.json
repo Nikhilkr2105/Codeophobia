@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codeophobia.dev/schemas/roadmap.schema.json",
+  "title": "Roadmap",
+  "type": "object",
+  "required": ["id", "slug", "title", "nodes"],
+  "properties": {
+    "id": { "type": "string" },
+    "slug": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "title": { "type": "string" },
+    "description": { "type": "string" },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "prerequisites"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "courseId": { "type": "string" },
+          "prerequisites": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

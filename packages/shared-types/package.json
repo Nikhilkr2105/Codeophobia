@@ -1,0 +1,14 @@
+{
+  "name": "@codeophobia/shared-types",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared TypeScript interfaces and API contract types across Codeophobia workspaces.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "build": "echo \"@codeophobia/shared-types: build not yet configured\"",
+    "lint": "echo \"@codeophobia/shared-types: lint not yet configured\"",
+    "typecheck": "echo \"@codeophobia/shared-types: typecheck not yet configured\"",
+    "test": "echo \"@codeophobia/shared-types: tests not yet configured\""
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codeophobia.dev/schemas/coding-challenge.schema.json",
+  "title": "CodingChallenge",
+  "type": "object",
+  "required": ["id", "title", "language", "difficulty", "prompt", "testCases"],
+  "properties": {
+    "id": { "type": "string" },
+    "title": { "type": "string" },
+    "language": { "type": "string", "enum": ["python", "javascript", "typescript", "go", "rust", "sql"] },
+    "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+    "prompt": { "type": "string" },
+    "starterCode": { "type": "string" },
+    "timeLimitSeconds": { "type": "integer", "minimum": 1 },
+    "memoryLimitMb": { "type": "integer", "minimum": 16 },
+    "testCases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "input", "expectedOutput"],
+        "properties": {
+          "id": { "type": "string" },
+          "input": { "type": "string" },
+          "expectedOutput": { "type": "string" },
+          "isHidden": { "type": "boolean" }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -32,31 +32,35 @@ All authoritative documents exist and are internally consistent:
 - `security.md` — Security Document
 - `README.md` — Project Overview
 
-### Implementation Status: 📋 PRE-IMPLEMENTATION (Documentation-First Phase)
+### Implementation Status: 🏗️ ARCHITECTURE SCAFFOLDED (Pre-Feature Implementation)
 
 | Component | Status | Notes |
 |-----------|--------|-------|
-| **Monorepo Root** | ✅ Configured | `package.json`, `pnpm-workspace.yaml`, `turbo.json` present |
-| **apps/web (Next.js)** | ❌ Empty | Directory exists, no scaffolding |
-| **apps/api (FastAPI)** | ❌ Empty | Directory exists, no scaffolding |
-| **packages/shared-types** | ❌ Empty | Directory exists, no code |
-| **packages/ui** | ❌ Empty | Directory exists, no code |
-| **packages/config** | ❌ Empty | Directory exists, no code |
-| **packages/validation** | ❌ Empty | Directory exists, no code |
-| **content/** | ✅ Exists | Directory present, contents not inventoried |
-| **infrastructure/docker** | ❌ Empty | No Docker configs |
-| **infrastructure/database** | ❌ Empty | No migrations, no schema SQL |
-| **infrastructure/deployment** | ❌ Empty | No deployment configs |
-| **docs/decisions/** | ✅ ADRs 001-009 | Architecture Decision Records present |
+| **Monorepo Root** | ✅ Configured | `package.json`, `pnpm-workspace.yaml`, `turbo.json`, `.editorconfig`, `.env.example`, `LICENSE` present |
+| **apps/web (Next.js)** | 🟡 Scaffolded | Full App Router structure, route groups, component/feature boundaries, configs, and test dirs created; no dependencies installed or features implemented |
+| **apps/api (FastAPI)** | 🟡 Scaffolded | Full `app/` modular layout (`core`, `api/v1`, `models`, `schemas`, `services`, `modules`, `repositories`, `integrations`, `utils`, `tests`), `migrations/`, `requirements.txt`, `pyproject.toml`, `.env.example` created; no features implemented |
+| **packages/shared-types** | 🟡 Scaffolded | `package.json`, `tsconfig.json`, `src/index.ts` (API envelope types), `README.md` |
+| **packages/ui** | 🟡 Scaffolded | `package.json`, `tsconfig.json`, `src/index.ts`, `README.md` (no UI components yet) |
+| **packages/config** | 🟡 Scaffolded | `package.json`, `tsconfig.json`, `src/index.ts` (design tokens), `README.md` |
+| **packages/validation** | 🟡 Scaffolded | `package.json`, `tsconfig.json`, `src/index.ts`, `README.md` |
+| **content/** | 🟡 Scaffolded | All 6 content dirs (`academies`, `courses`, `roadmaps`, `quizzes`, `coding-challenges`, `simulator-missions`) have `README.md` + `schema.json` |
+| **infrastructure/docker** | 🟡 Scaffolded | `Dockerfile.web`, `Dockerfile.api`, `docker-compose.yml` scaffolds created |
+| **infrastructure/database** | 🟡 Scaffolded | `schema/README.md` and `seeds/README.md` created |
+| **infrastructure/deployment** | 🟡 Scaffolded | `README.md` created |
+| **scripts/** | 🟡 Scaffolded | `setup.sh`, `setup.ps1`, `dev.sh`, `seed_database.py` scaffolds created |
+| **docs/** | ✅ Mapped & Preserved | ADRs 001–009 + design docs preserved; `docs/README.md` maps reference doc names to authoritative root `.md` files (no duplicates created) |
+| **.github/workflows/** | 🟡 Scaffolded | Existing `ci.yml` preserved; `frontend-ci.yml` and `backend-ci.yml` scaffolds added |
 
-### Missing Critical Artifacts
-- No `node_modules` — dependencies not installed
-- No `.env` files — environment configuration missing
+> See [ARCHITECTURE_RECONCILIATION.md](./ARCHITECTURE_RECONCILIATION.md) and [ARCHITECTURE_COMPLETION_REPORT.md](./ARCHITECTURE_COMPLETION_REPORT.md) for full details and open items requiring review.
+
+### Remaining Critical Artifacts (Before Feature Development)
+- No `node_modules` — dependencies not installed (`pnpm install` not yet run)
+- No `.env` / `.env.local` — local environment files not created from `.env.example`
 - No `pnpm-lock.yaml` — lockfile not generated
-- No `Dockerfile` / `docker-compose.yml` — containerization missing
-- No Alembic migration environment — database migrations not initialized
-- No GitHub Actions workflows — CI/CD not configured
-- No test infrastructure — Jest, Playwright, pytest not set up
+- Alembic not yet initialized (`alembic init -t async migrations` pending Phase 1)
+- Test runners (Jest, Playwright, pytest) not yet installed/configured
+- Docker image builds & CI workflows not yet executed against installed dependencies
+- Root `package.json` name (`dev-ecosystem`), `.gitignore` (`pnpm-lockfile`), and duplicate `ci.yml` vs split workflows flagged for review in `ARCHITECTURE_RECONCILIATION.md`
 
 ---
 
@@ -134,8 +138,9 @@ codeophobia/
 └── Root configs (package.json, turbo.json, pnpm-workspace.yaml)
 ```
 
-### Frontend Architecture (from `architecture.md` + `TRD.md`)
-- **App Router** with Route Groups: `(auth)`, `(dashboard)`, `(learning)`, `(workspace)`, `(simulator)`, `(passport)`
+### Frontend Architecture (Reference Architecture)
+- **App Router** under `apps/web/src/app/` with Route Groups: `(marketing)`, `(auth)`, `(dashboard)` (containing `dashboard`, `roadmap`, `learn`, `learn/[courseId]`, `workspace`, `ai-mentor`, `simulator`, `achievements`, `passport`, `profile`), plus `admin/` and `api/health/`
+- *(Note: Earlier summary listed separate `(learning)`, `(workspace)`, `(simulator)`, `(passport)` groups — see `ARCHITECTURE_RECONCILIATION.md` INC-06.)*
 - **Server Components** by default, Client Components for interactivity
 - **Monaco Editor** embedded in `/workspace` routes with Web Worker for language services
 - **TanStack Query** for server state with 5-minute cache, optimistic updates for mutations
@@ -453,4 +458,4 @@ The Codeophobia project is **well-architected on paper** with comprehensive docu
 
 ---
 
-**Status**: Documentation complete. Implementation not started. Awaiting Phase 0 bootstrap instruction.
+**Status**: Documentation complete and repository architecture scaffolded to match the reference architecture. Dependencies not installed and feature implementation not started. Awaiting next instruction.
