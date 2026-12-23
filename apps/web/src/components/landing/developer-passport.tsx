@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Award, CheckCircle, Code2, FileBadge, Rocket, Users, Shield } from 'lucide-react';
+import { Award, CheckCircle, Code2, FileBadge, Rocket, ShieldCheck, Users } from 'lucide-react';
 
 export function DeveloperPassportSection() {
   const badges = [
@@ -29,7 +29,7 @@ export function DeveloperPassportSection() {
     },
     {
       name: "Security",
-      icon: Shield,
+      icon: ShieldCheck,
       level: 4,
       earned: true,
       color: "bg-rose-500"

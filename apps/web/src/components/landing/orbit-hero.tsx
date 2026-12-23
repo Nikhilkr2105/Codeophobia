@@ -22,10 +22,10 @@ export function OrbitHero() {
           className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-black/[0.03] dark:bg-white/[0.05] border border-black/10 dark:border-white/15 shadow-sm mx-auto"
         >
           <div className="flex -space-x-2 overflow-hidden">
-            <div className="inline-block h-6 w-6 rounded-full ring-2 ring-white bg-gradient-to-tr from-sky-400 to-blue-600 text-[10px] font-bold text-white flex items-center justify-center">A</div>
-            <div className="inline-block h-6 w-6 rounded-full ring-2 ring-white bg-gradient-to-tr from-indigo-400 to-purple-600 text-[10px] font-bold text-white flex items-center justify-center">D</div>
-            <div className="inline-block h-6 w-6 rounded-full ring-2 ring-white bg-gradient-to-tr from-emerald-400 to-teal-600 text-[10px] font-bold text-white flex items-center justify-center">S</div>
-            <div className="inline-block h-6 w-6 rounded-full ring-2 ring-white bg-slate-800 text-[10px] font-bold text-white flex items-center justify-center">+</div>
+            <div className="flex h-6 w-6 items-center justify-center rounded-full ring-2 ring-white bg-gradient-to-tr from-sky-400 to-blue-600 text-[10px] font-bold text-white">A</div>
+            <div className="flex h-6 w-6 items-center justify-center rounded-full ring-2 ring-white bg-gradient-to-tr from-indigo-400 to-purple-600 text-[10px] font-bold text-white">D</div>
+            <div className="flex h-6 w-6 items-center justify-center rounded-full ring-2 ring-white bg-gradient-to-tr from-emerald-400 to-teal-600 text-[10px] font-bold text-white">S</div>
+            <div className="flex h-6 w-6 items-center justify-center rounded-full ring-2 ring-white bg-slate-800 text-[10px] font-bold text-white">+</div>
           </div>
           <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">Trusted by 50,000+ developers worldwide.</span>
         </motion.div>
@@ -39,7 +39,7 @@ export function OrbitHero() {
         >
           A clearer mind <br />
           <span className="bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 bg-clip-text text-transparent font-sans">
-            for a brighter developer.
+            for a brighter you.
           </span>
         </motion.h1>
 
