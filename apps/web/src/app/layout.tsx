@@ -9,13 +9,14 @@ export const metadata: Metadata = {
 
 /**
  * Root App Router layout scaffold.
- * TODO: Wire Inter font, theme provider (dark default per docs/design-system.md),
- * and TanStack Query / Auth providers during Phase 2.
+ * Wired with DM Sans font and dark mode support.
  */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" suppressHydrationWarning>
+      <body className="font-sans antialiased transition-colors">
+        {children}
+      </body>
     </html>
   );
 }

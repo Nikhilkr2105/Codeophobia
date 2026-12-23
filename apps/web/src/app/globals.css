@@ -2,7 +2,92 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Global stylesheet scaffold.
- * TODO: Define CSS custom properties for design tokens from docs/design-system.md
- * (dark default #0F172A / #1E293B, Deep Navy #0A192F, Electric Blue #0EA5E9).
- */
+/* Import DM Sans font */
+@import url('https://api.fontsource.to/v2/fonts/dm-sans.css');
+
+:root {
+  /* Color tokens - Ignitio-inspired design system */
+  --color-cream: #F9EBE0;
+  --color-primary-text: #19183B;
+  --color-secondary-text: #373677;
+  --color-cta-primary: #00A9FF;
+  --color-cta-dark: #0077CC;
+  --color-midnight: #0A192F;
+  --color-deep: #19183B;
+  --color-electric: #0EA5E9;
+
+  /* Background tokens */
+  --background: #FFFFFF;
+  --foreground: #19183B;
+
+  /* Card backgrounds */
+  --card-bg: #FFFFFF;
+  --card-border: #C0DBE7;
+
+  /* Light mode shadows */
+  --shadow-soft: 0 4px 6px -1px rgba(249, 234, 224, 0.15), 0 2px 4px -1px rgba(249, 234, 224, 0.1);
+
+  /* Typography */
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-serif: 'DM Sans', serif;
+}
+
+.dark {
+  /* Dark mode overrides */
+  --background: #0A192F;
+  --foreground: #FFFFFF;
+
+  /* Card backgrounds in dark mode */
+  --card-bg: #0A192F;
+  --card-border: #373677;
+
+  /* Dark mode shadows */
+  --shadow-soft: 0 4px 6px -1px rgba(10, 25, 47, 0.3), 0 2px 4px -1px rgba(10, 25, 47, 0.2);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--background);
+  color: var(--foreground);
+  min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Smooth transitions for theme changes */
+* {
+  transition-property: color, background-color, border-color, fill, stroke;
+  transition-duration: 200ms;
+  transition-timing-function: ease-out;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--color-cta-primary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-cta-primary);
+  opacity: 0.8;
+}
+
+/* Custom scrollbar for Firefox */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-cta-primary) var(--background);
+}
