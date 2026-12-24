@@ -6,6 +6,16 @@ import { ArrowRight, Play } from 'lucide-react';
 import Link from 'next/link';
 
 export function HeroSection() {
+  const [mousePosition, setMousePosition] = React.useState({ x: 0, y: 0 });
+
+  React.useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      setMousePosition({ x: e.clientX, y: e.clientY });
+    };
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
+
   // Left arc floating items with wide vertical spacing (Python at top, C++ in middle, Node.js at bottom)
   const leftFloatingIcons = [
     {
@@ -91,38 +101,49 @@ export function HeroSection() {
   const allIcons = [...leftFloatingIcons, ...rightFloatingIcons];
 
   return (
-    <section id="hero" className="relative min-h-[88vh] flex flex-col items-center justify-center overflow-hidden pt-20 pb-24 px-4 sm:px-6 bg-[#FBFBFA] dark:bg-slate-900 text-[#19183B] dark:text-white transition-colors">
+    <section id="hero" className="relative min-h-[92vh] flex flex-col items-center justify-center overflow-hidden pt-20 pb-24 px-4 sm:px-6 bg-[#FBFBFA] dark:bg-slate-950 text-[#19183B] dark:text-white transition-colors">
 
-      {/* Subtle Background Radial Glow */}
+      {/* Interactive Mouse Spotlight */}
+      <div
+        className="pointer-events-none fixed inset-0 z-30 transition-opacity duration-300"
+        style={{
+          background: `radial-gradient(600px at ${mousePosition.x}px ${mousePosition.y}px, rgba(0, 169, 255, 0.08), transparent 80%)`,
+        }}
+      />
+
+      {/* Premium Background Elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {/* Animated Grid */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]" />
+
+        {/* Floating Glassy Blobs */}
         <motion.div
-          className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-[#00A9FF]/10 dark:bg-[#00A9FF]/5 rounded-full blur-[140px]"
-          animate={{ scale: [1, 1.15, 1] }}
-          transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute top-1/4 -left-20 w-[400px] h-[400px] bg-blue-400/10 dark:bg-blue-500/5 rounded-full blur-[100px]"
+          animate={{
+            x: [0, 30, 0],
+            y: [0, 50, 0],
+          }}
+          transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut' }}
+        />
+        <motion.div
+          className="absolute bottom-1/4 -right-20 w-[400px] h-[400px] bg-indigo-400/10 dark:bg-indigo-500/5 rounded-full blur-[100px]"
+          animate={{
+            x: [0, -40, 0],
+            y: [0, -60, 0],
+          }}
+          transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
         />
       </div>
 
       {/* Main Container */}
-      <div className="max-w-5xl mx-auto w-full text-center space-y-8 relative z-10 px-4 sm:px-8">
-
-        {/* Social Proof Badge */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-[#F9EBE0] border border-[#C0DBE7] text-[#373677] dark:bg-slate-800 dark:border-[#373677] dark:text-slate-300 text-xs font-semibold shadow-sm mx-auto"
-        >
-          <div className="flex -space-x-2 overflow-hidden">
-            <div className="flex h-6 w-6 items-center justify-center rounded-full ring-2 ring-white bg-gradient-to-tr from-[#00A9FF] to-blue-600 text-[10px] font-bold text-white">N</div>
-            <div className="flex h-6 w-6 items-center justify-center rounded-full ring-2 ring-white bg-gradient-to-tr from-indigo-400 to-purple-600 text-[10px] font-bold text-white">A</div>
-            <div className="flex h-6 w-6 items-center justify-center rounded-full ring-2 ring-white bg-gradient-to-tr from-emerald-400 to-teal-600 text-[10px] font-bold text-white">K</div>
-            <div className="flex h-6 w-6 items-center justify-center rounded-full ring-2 ring-white bg-slate-800 text-[10px] font-bold text-white">+</div>
-          </div>
-          <span>Trusted by 2,000+ learners & professional engineers</span>
-        </motion.div>
+      <div className="max-w-6xl mx-auto w-full text-center space-y-10 relative z-10 px-4 sm:px-8">
 
         {/* Main Hero Wrapper with ARC Arranged Floating Badges */}
-        <div className="relative py-8 min-h-[220px] sm:min-h-[260px] flex items-center justify-center">
+        <div className="relative py-4 min-h-[220px] sm:min-h-[260px] flex items-center justify-center">
+
+          {/* Background Decorative Arc */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] border border-blue-500/5 rounded-full pointer-events-none hidden md:block" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[140%] h-[140%] border border-blue-500/5 rounded-full pointer-events-none hidden md:block" />
 
           {/* Left & Right Arc Floating Badges */}
           {allIcons.map((item) => (
@@ -158,14 +179,22 @@ export function HeroSection() {
 
           {/* Headline */}
           <motion.h1
-            initial={{ opacity: 0, y: 25 }}
+            initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.15 }}
-            className="text-4xl sm:text-5xl lg:text-7xl font-extrabold tracking-tight leading-[1.12] font-sans max-w-3xl mx-auto z-10"
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="text-5xl sm:text-6xl lg:text-8xl font-black tracking-tight leading-[1] font-sans max-w-4xl mx-auto z-10"
           >
             Stop guessing. <br />
-            <span className="bg-gradient-to-r from-[#00A9FF] via-[#0077CC] to-[#0055AA] bg-clip-text text-transparent">
-              Start building your future in tech.
+            <span className="relative inline-block">
+              <span className="bg-gradient-to-r from-blue-600 via-indigo-500 to-blue-400 bg-clip-text text-transparent">
+                Start engineering.
+              </span>
+              <motion.span
+                initial={{ width: 0 }}
+                animate={{ width: '100%' }}
+                transition={{ duration: 1, delay: 0.8, ease: "easeInOut" }}
+                className="absolute bottom-2 left-0 h-1.5 bg-blue-500/20 rounded-full -z-10"
+              />
             </span>
           </motion.h1>
         </div>
@@ -174,29 +203,32 @@ export function HeroSection() {
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.25 }}
-          className="text-base sm:text-xl text-[#373677] dark:text-slate-300 max-w-2xl mx-auto leading-relaxed font-sans"
+          transition={{ duration: 0.5, delay: 0.3 }}
+          className="text-lg sm:text-2xl text-[#373677] dark:text-slate-400 max-w-3xl mx-auto leading-relaxed font-sans font-medium"
         >
-          Get a learning path built around your goals, learn through focused lessons, practise what you learn and know exactly what to do next.
+          Master real-world engineering through immersive simulation. No tutorials, just deep-tech challenges and AI-guided mastery.
         </motion.p>
 
         {/* CTA Buttons */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.35 }}
-          className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2"
+          transition={{ duration: 0.5, delay: 0.45 }}
+          className="flex flex-col sm:flex-row items-center justify-center gap-6 pt-6"
         >
           <Link
             href="/signup"
-            className="group inline-flex items-center justify-center w-full sm:w-auto px-9 py-4 bg-[#00A9FF] hover:bg-[#0088DD] text-white font-bold rounded-2xl shadow-xl shadow-[#00A9FF]/25 transition-all text-base"
+            className="group relative inline-flex items-center justify-center w-full sm:w-auto px-10 py-5 bg-slate-900 dark:bg-white text-white dark:text-slate-950 font-black rounded-2xl shadow-2xl transition-all hover:scale-105 active:scale-95 overflow-hidden"
           >
-            Start Learning Free
-            <ArrowRight className="w-5 h-5 ml-2 transition-transform group-hover:translate-x-1" />
+            <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity" />
+            <span className="relative z-10 flex items-center">
+              Enter Simulator
+              <ArrowRight className="w-5 h-5 ml-2 transition-transform group-hover:translate-x-1" />
+            </span>
           </Link>
-          <button className="group inline-flex items-center justify-center w-full sm:w-auto px-8 py-4 text-[#19183B] dark:text-white font-semibold rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 shadow-sm transition-all text-base">
-            <Play className="w-4 h-4 mr-2.5 fill-current" />
-            How it works
+          <button className="group inline-flex items-center justify-center w-full sm:w-auto px-10 py-5 text-[#19183B] dark:text-white font-bold rounded-2xl bg-white/50 dark:bg-slate-800/50 backdrop-blur-md border border-slate-200 dark:border-slate-700 hover:border-blue-500/50 dark:hover:border-blue-500/50 shadow-sm transition-all text-lg">
+            <Play className="w-5 h-5 mr-3 fill-current text-blue-500" />
+            Watch Demo
           </button>
         </motion.div>
 
