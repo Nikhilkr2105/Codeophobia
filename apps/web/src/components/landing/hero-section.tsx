@@ -4,9 +4,11 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Play } from 'lucide-react';
 import Link from 'next/link';
+import { VideoModal } from '@/components/landing/VideoModal';
 
 export function HeroSection() {
   const [mousePosition, setMousePosition] = React.useState({ x: 0, y: 0 });
+  const [isVideoModalOpen, setIsVideoModalOpen] = React.useState(false);
 
   React.useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -15,6 +17,14 @@ export function HeroSection() {
     window.addEventListener('mousemove', handleMouseMove);
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
+
+  const handleOpenVideoModal = () => {
+    setIsVideoModalOpen(true);
+  };
+
+  const handleCloseVideoModal = () => {
+    setIsVideoModalOpen(false);
+  };
 
   // Left arc floating items with wide vertical spacing (Python at top, C++ in middle, Node.js at bottom)
   const leftFloatingIcons = [
@@ -226,13 +236,24 @@ export function HeroSection() {
               <ArrowRight className="w-5 h-5 ml-2 transition-transform group-hover:translate-x-1" />
             </span>
           </Link>
-          <button className="group inline-flex items-center justify-center w-full sm:w-auto px-10 py-5 text-[#19183B] dark:text-white font-bold rounded-2xl bg-white/50 dark:bg-slate-800/50 backdrop-blur-md border border-slate-200 dark:border-slate-700 hover:border-blue-500/50 dark:hover:border-blue-500/50 shadow-sm transition-all text-lg">
+          <button
+            onClick={handleOpenVideoModal}
+            className="group inline-flex items-center justify-center w-full sm:w-auto px-10 py-5 text-[#19183B] dark:text-white font-bold rounded-2xl bg-white/50 dark:bg-slate-800/50 backdrop-blur-md border border-slate-200 dark:border-slate-700 hover:border-blue-500/50 dark:hover:border-blue-500/50 shadow-sm transition-all text-lg"
+          >
             <Play className="w-5 h-5 mr-3 fill-current text-blue-500" />
             Watch Demo
           </button>
         </motion.div>
 
       </div>
+
+      {/* Video Modal */}
+      <VideoModal
+        isOpen={isVideoModalOpen}
+        onClose={handleCloseVideoModal}
+        videoSrc="/videos/codeophobia-demo.mp4"
+        videoTitle="Codeophobia Demo"
+      />
     </section>
   );
 }
