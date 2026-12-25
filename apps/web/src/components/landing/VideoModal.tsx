@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Play, Pause, VolumeX, Volume1, Volume2, Fullscreen, Collapse } from 'lucide-react';
+import { X, Play, Pause, VolumeX, Volume1, Volume2, Maximize, Minimize } from 'lucide-react';
 
 interface VideoModalProps {
   isOpen: boolean;
@@ -17,80 +17,155 @@ export function VideoModal({
   videoSrc,
   videoTitle = 'Codeophobia Demo'
 }: VideoModalProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isMuted, setIsMuted] = useState(true);
-  const [volume, setVolume] = useState(0.7);
+  const [isMuted, setIsMuted] = useState(false); // Default to Audio ON
+  const [volume, setVolume] = useState(0.8);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showControls, setShowControls] = useState(true);
 
-  // Memoize toggle functions to avoid re-creating them on every render
+  // Auto-hide controls after 2 seconds of inactivity when playing
+  const resetControlsTimeout = useCallback(() => {
+    setShowControls(true);
+    if (controlsTimeoutRef.current) {
+      clearTimeout(controlsTimeoutRef.current);
+    }
+    if (isPlaying) {
+      controlsTimeoutRef.current = setTimeout(() => {
+        setShowControls(false);
+      }, 2000);
+    }
+  }, [isPlaying]);
+
+  const handleMouseMove = () => {
+    resetControlsTimeout();
+  };
+
+  const handleMouseLeave = () => {
+    if (isPlaying) {
+      if (controlsTimeoutRef.current) {
+        clearTimeout(controlsTimeoutRef.current);
+      }
+      controlsTimeoutRef.current = setTimeout(() => {
+        setShowControls(false);
+      }, 500);
+    }
+  };
+
+  // Toggle play/pause
   const togglePlay = useCallback(() => {
     if (videoRef.current) {
       if (isPlaying) {
         videoRef.current.pause();
+        setShowControls(true);
       } else {
         videoRef.current.play();
+        resetControlsTimeout();
       }
       setIsPlaying(!isPlaying);
     }
-  }, [isPlaying]);
+  }, [isPlaying, resetControlsTimeout]);
 
   const toggleMute = useCallback(() => {
     if (videoRef.current) {
-      videoRef.current.muted = !isMuted;
-      setIsMuted(!isMuted);
+      const nextMuted = !isMuted;
+      videoRef.current.muted = nextMuted;
+      setIsMuted(nextMuted);
     }
   }, [isMuted]);
 
   const toggleFullscreen = useCallback(() => {
-    if (videoRef.current) {
-      if (!isFullscreen) {
-        videoRef.current.requestFullscreen();
+    const targetEl = containerRef.current;
+    if (targetEl) {
+      if (!document.fullscreenElement) {
+        if (targetEl.requestFullscreen) {
+          targetEl.requestFullscreen().catch(console.error);
+        }
       } else {
-        document.exitFullscreen();
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(console.error);
+        }
       }
-      setIsFullscreen(!isFullscreen);
     }
-  }, [isFullscreen]);
+  }, []);
 
   // Handle body scroll lock when modal is open
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
+      setShowControls(true);
     }
     return () => {
       document.body.style.overflow = '';
+      if (controlsTimeoutRef.current) {
+        clearTimeout(controlsTimeoutRef.current);
+      }
     };
   }, [isOpen]);
 
-  // Auto-play when modal opens
+  // Auto-play with Audio ON when modal opens
   useEffect(() => {
     if (isOpen && videoRef.current) {
       const video = videoRef.current;
       const timer = setTimeout(() => {
-        // Set initial volume (video element respects muted attribute)
         video.volume = volume;
-        video.muted = isMuted;
-        video.play().catch(console.error);
-        setIsPlaying(true);
+        video.muted = false;
+        setIsMuted(false);
+
+        video
+          .play()
+          .then(() => {
+            setIsPlaying(true);
+            resetControlsTimeout();
+          })
+          .catch(() => {
+            video.muted = true;
+            setIsMuted(true);
+            video
+              .play()
+              .then(() => {
+                setIsPlaying(true);
+                resetControlsTimeout();
+              })
+              .catch(console.error);
+          });
       }, 300);
+
       return () => {
         clearTimeout(timer);
-        // Pause and reset video when closing
         video.pause();
         video.currentTime = 0;
         setIsPlaying(false);
       };
     }
-  }, [isOpen, isMuted, volume]);
+  }, [isOpen]);
 
-  // Handle Escape key press and fullscreen change
+  // Update controls visibility when play state changes
+  useEffect(() => {
+    if (!isPlaying) {
+      setShowControls(true);
+      if (controlsTimeoutRef.current) {
+        clearTimeout(controlsTimeoutRef.current);
+      }
+    } else {
+      resetControlsTimeout();
+    }
+  }, [isPlaying, resetControlsTimeout]);
+
+  // Keyboard controls & fullscreen listener
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose();
+        if (document.fullscreenElement) {
+          document.exitFullscreen();
+        } else {
+          onClose();
+        }
       }
       if (e.key === ' ') {
         e.preventDefault();
@@ -113,9 +188,8 @@ export function VideoModal({
       document.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
     };
-  }, [isOpen, onClose, togglePlay, toggleFullscreen, onClose]);
+  }, [isOpen, onClose, togglePlay, toggleFullscreen]);
 
-  // Handle click outside to close
   const handleBackdropClick = () => {
     onClose();
   };
@@ -133,6 +207,7 @@ export function VideoModal({
   };
 
   const handleSeek = (e: React.MouseEvent) => {
+    e.stopPropagation();
     const progressBar = e.currentTarget;
     const rect = progressBar.getBoundingClientRect();
     const clickX = e.clientX - rect.left;
@@ -146,15 +221,18 @@ export function VideoModal({
   };
 
   const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    e.stopPropagation();
     const newVolume = parseFloat(e.target.value);
     setVolume(newVolume);
     if (videoRef.current) {
       videoRef.current.volume = newVolume;
+      videoRef.current.muted = newVolume === 0;
     }
     setIsMuted(newVolume === 0);
   };
 
   const formatTime = (time: number) => {
+    if (isNaN(time)) return '0:00';
     const minutes = Math.floor(time / 60);
     const seconds = Math.floor(time % 60);
     return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
@@ -162,6 +240,7 @@ export function VideoModal({
 
   const handleVideoEnd = () => {
     setIsPlaying(false);
+    setShowControls(true);
   };
 
   if (!isOpen) return null;
@@ -170,60 +249,84 @@ export function VideoModal({
     <AnimatePresence>
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4 md:p-6"
           onClick={handleBackdropClick}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
+            ref={containerRef}
+            initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            transition={{ duration: 0.3, ease: 'easeOut' }}
-            className="relative w-full max-w-4xl mx-4 sm:mx-6 bg-white dark:bg-slate-900 rounded-2xl overflow-hidden shadow-2xl"
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
+            onMouseMove={handleMouseMove}
+            onMouseLeave={handleMouseLeave}
+            className={`relative w-full ${
+              isFullscreen
+                ? 'h-full max-w-none rounded-none bg-black flex items-center justify-center'
+                : 'max-w-6xl rounded-2xl bg-slate-950 overflow-hidden shadow-2xl border border-slate-800/80'
+            }`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Close Button */}
             <motion.button
               initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.1, duration: 0.2 }}
+              animate={{ opacity: showControls ? 1 : 0, scale: showControls ? 1 : 0.8 }}
+              transition={{ duration: 0.2 }}
               onClick={onClose}
-              className="absolute top-4 right-4 z-50 p-2 bg-white/80 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-800 rounded-full transition-all shadow-md"
+              className={`absolute top-4 right-4 z-50 p-2.5 bg-black/60 hover:bg-black/80 backdrop-blur-md rounded-full text-white transition-all shadow-lg border border-white/10 ${
+                showControls ? 'pointer-events-auto' : 'pointer-events-none'
+              }`}
+              title="Close (Esc)"
             >
-              <X className="w-5 h-5 text-slate-700 dark:text-slate-200" />
+              <X className="w-5 h-5 text-white" />
             </motion.button>
 
             {/* Video Container */}
-            <div className="relative aspect-video">
+            <div
+              className={`relative w-full cursor-pointer ${
+                isFullscreen ? 'h-full flex items-center justify-center' : 'aspect-video'
+              }`}
+              onClick={togglePlay}
+            >
               <video
                 ref={videoRef}
                 src={videoSrc}
-                className="w-full h-full object-cover"
-                muted={isMuted}
+                className="w-full h-full object-contain bg-black"
                 onLoadedMetadata={handleLoadedMetadata}
                 onTimeUpdate={handleTimeUpdate}
                 onEnded={handleVideoEnd}
                 onPlay={() => setIsPlaying(true)}
                 onPause={() => setIsPlaying(false)}
                 onContextMenu={(e) => e.preventDefault()}
+                playsInline
               />
 
               {/* Gradient overlays for depth */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
+              <div
+                className={`absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none transition-opacity duration-300 ${
+                  showControls ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
 
               {/* Custom Controls Overlay */}
-              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4 sm:p-6">
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className={`absolute bottom-0 left-0 right-0 p-4 sm:p-6 transition-opacity duration-300 ${
+                  showControls ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+                }`}
+              >
                 {/* Progress Bar */}
                 <div
-                  className="mb-3 cursor-pointer"
+                  className="mb-3 cursor-pointer group py-1"
                   onClick={handleSeek}
                 >
-                  <div className="h-1 bg-white/30 rounded-full overflow-hidden">
+                  <div className="h-1.5 bg-white/30 rounded-full overflow-hidden group-hover:h-2 transition-all">
                     <div
-                      className="h-full bg-white/80 rounded-full transition-all duration-100"
-                      style={{ width: `${(currentTime / duration) * 100}%` }}
+                      className="h-full bg-blue-500 rounded-full transition-all duration-100 relative"
+                      style={{ width: `${duration ? (currentTime / duration) * 100 : 0}%` }}
                     />
                   </div>
-                  <div className="flex justify-between text-xs text-white/60 mt-1">
+                  <div className="flex justify-between text-xs text-white/70 font-mono mt-1.5 select-none">
                     <span>{formatTime(currentTime)}</span>
                     <span>{formatTime(duration)}</span>
                   </div>
@@ -231,30 +334,32 @@ export function VideoModal({
 
                 {/* Control Buttons */}
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 sm:gap-3">
+                  <div className="flex items-center gap-2 sm:gap-4">
                     {/* Play/Pause */}
                     <button
                       onClick={togglePlay}
-                      className="p-2 bg-white/20 hover:bg-white/30 rounded-full transition-all"
+                      className="p-2.5 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full text-white transition-all border border-white/10"
+                      title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
                     >
                       {isPlaying ? (
-                        <Pause className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                        <Pause className="w-5 h-5 text-white fill-current" />
                       ) : (
-                        <Play className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                        <Play className="w-5 h-5 text-white fill-current ml-0.5" />
                       )}
                     </button>
 
                     {/* Mute/Unmute */}
                     <button
                       onClick={toggleMute}
-                      className="p-2 bg-white/20 hover:bg-white/30 rounded-full transition-all"
+                      className="p-2.5 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full text-white transition-all border border-white/10"
+                      title={isMuted ? 'Unmute' : 'Mute'}
                     >
                       {isMuted ? (
-                        <VolumeX className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                        <VolumeX className="w-5 h-5 text-white" />
                       ) : volume > 0.5 ? (
-                        <Volume2 className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                        <Volume2 className="w-5 h-5 text-white" />
                       ) : (
-                        <Volume1 className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                        <Volume1 className="w-5 h-5 text-white" />
                       )}
                     </button>
 
@@ -264,21 +369,21 @@ export function VideoModal({
                       min="0"
                       max="1"
                       step="0.01"
-                      value={volume}
+                      value={isMuted ? 0 : volume}
                       onChange={handleVolumeChange}
-                      className="w-16 sm:w-24 h-1.5 bg-white/30 rounded-full appearance-none cursor-pointer"
-                      style={{ background: `linear-gradient(to right, white 0%, white ${volume * 100}%, rgba(255,255,255,0.3) ${volume * 100}%)` }}
+                      className="w-16 sm:w-24 h-1.5 bg-white/30 rounded-full appearance-none cursor-pointer accent-blue-500"
                     />
 
                     {/* Fullscreen */}
                     <button
                       onClick={toggleFullscreen}
-                      className="p-2 bg-white/20 hover:bg-white/30 rounded-full transition-all"
+                      className="p-2.5 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full text-white transition-all border border-white/10"
+                      title={isFullscreen ? 'Exit Fullscreen (F)' : 'Fullscreen (F)'}
                     >
                       {isFullscreen ? (
-                        <Collapse className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                        <Minimize className="w-5 h-5 text-white" />
                       ) : (
-                        <Fullscreen className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                        <Maximize className="w-5 h-5 text-white" />
                       )}
                     </button>
                   </div>
@@ -286,33 +391,12 @@ export function VideoModal({
                   {/* Close for mobile */}
                   <button
                     onClick={onClose}
-                    className="sm:hidden p-2 bg-white/20 hover:bg-white/30 rounded-full transition-all"
+                    className="sm:hidden p-2.5 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full text-white transition-all border border-white/10"
                   >
                     <X className="w-5 h-5 text-white" />
                   </button>
                 </div>
               </div>
-
-              {/* Play Button Overlay for unstarted videos */}
-              {!isPlaying && duration === 0 && (
-                <motion.div
-                  initial={{ opacity: 1 }}
-                  animate={{ opacity: 1 }}
-                  className="absolute inset-0 flex items-center justify-center cursor-pointer"
-                  onClick={() => {
-                    setIsPlaying(true);
-                    videoRef.current?.play();
-                  }}
-                >
-                  <motion.div
-                    whileHover={{ scale: 1.1 }}
-                    className="flex flex-col items-center gap-3 p-6 bg-white/20 backdrop-blur-md rounded-full cursor-pointer"
-                  >
-                    <Play className="w-12 h-12 sm:w-16 sm:h-16 text-white fill-current" />
-                    <span className="text-sm text-white/80 font-medium">Click to play</span>
-                  </motion.div>
-                </motion.div>
-              )}
             </div>
           </motion.div>
         </div>
