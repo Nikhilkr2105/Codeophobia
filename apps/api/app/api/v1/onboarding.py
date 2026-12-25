@@ -13,7 +13,7 @@ from app.core.dependencies import get_auth_service, get_current_user
 from app.schemas.user import OnboardingCompleteSchema
 from app.services.auth_service import AuthService
 
-router = APIRouter(prefix="/onboarding", tags=["Onboarding"])
+router = APIRouter(tags=["Onboarding"])
 
 
 @router.post(
