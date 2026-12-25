@@ -14,6 +14,8 @@ import {
   Upload
 } from 'lucide-react';
 import Link from 'next/link';
+import { Navigation } from '@/components/landing/navigation';
+import { FooterSection } from '@/components/landing/footer-section';
 
 interface SimulatorStep {
   id: number;
@@ -187,13 +189,13 @@ export default function EngineeringSimulatorPage() {
               </div>
               <div className="h-[400px] w-full bg-slate-950 dark:bg-slate-950 p-6">
                 <pre className="text-xs font-mono text-slate-100 dark:text-slate-900 leading-relaxed">
-export function helloWorld() {
-  console.log("Hello, Codeophobia!");
+{`export function helloWorld() {
+  console.log('Hello, Codeophobia!');
 
   // Try running this in the simulator!
   const result = compileAndRun();
   return result;
-}
+}`}
                 </pre>
               </div>
             </motion.div>
@@ -220,8 +222,9 @@ export function helloWorld() {
                     <h4 className="font-medium text-slate-900 dark:text-white">Real-time Code Review</h4>
                     <p className="text-slate-500 dark:text-slate-400 text-sm">
                       Get instant feedback on your code quality and best practices.
-                  </li>
-                </ul>
+                    </p>
+                  </div>
+                </li>
               </ul>
             </motion.div>
           </div>

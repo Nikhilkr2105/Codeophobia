@@ -4,7 +4,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Navigation } from '@/components/landing/navigation';
 import { FooterSection } from '@/components/landing/footer-section';
-import { Calendar, Rocket, Sparkles, Shield, Zap, ChevronRight, Github } from 'lucide-react';
+import { Calendar, Rocket, Sparkles, Shield, Zap, ChevronRight, GitBranch } from 'lucide-react';
 import Link from 'next/link';
 
 const changelogData = [
@@ -219,7 +219,7 @@ export default function ChangelogPage() {
                   href="https://github.com"
                   className="flex items-center gap-2 px-8 py-4 bg-white/10 dark:bg-slate-100 hover:bg-white/20 dark:hover:bg-slate-200 text-white dark:text-slate-900 font-bold rounded-2xl backdrop-blur-sm transition-all"
                 >
-                  <Github className="w-5 h-5" />
+                  <GitBranch className="w-5 h-5" />
                   Star on GitHub
                 </Link>
               </div>

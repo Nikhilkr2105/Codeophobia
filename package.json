@@ -21,5 +21,12 @@
   "devDependencies": {
     "pnpm": "^9.0.0",
     "turbo": "^1.0.0"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^7.0.27",
+    "framer-motion": "^15.0.3",
+    "lucide-react": "^1.96.0",
+    "react-hook-form": "^7.94.0",
+    "zod": "^4.6.7"
   }
 }
