@@ -14,8 +14,6 @@ import {
   Upload
 } from 'lucide-react';
 import Link from 'next/link';
-import { Navigation } from '@/components/landing/navigation';
-import { FooterSection } from '@/components/landing/footer-section';
 
 interface SimulatorStep {
   id: number;
@@ -72,8 +70,6 @@ const roadmapSteps: SimulatorStep[] = [
 export default function EngineeringSimulatorPage() {
   return (
     <main className="min-h-screen bg-[#FBFBFA] dark:bg-slate-900 transition-colors">
-      <Navigation />
-
       {/* Hero Section */}
       <section className="relative pt-24 pb-12">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[600px] bg-gradient-to-b from-slate-900 to-slate-50 dark:from-slate-500 dark:to-slate-100 pointer-events-none" />
@@ -265,7 +261,6 @@ export default function EngineeringSimulatorPage() {
         </div>
       </section>
 
-      <FooterSection />
     </main>
   );
 }

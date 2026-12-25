@@ -2,8 +2,6 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Navigation } from '@/components/landing/navigation';
-import { FooterSection } from '@/components/landing/footer-section';
 import { Calendar, Rocket, Sparkles, Shield, Zap, ChevronRight, GitBranch } from 'lucide-react';
 import Link from 'next/link';
 
@@ -74,8 +72,6 @@ const changelogData = [
 export default function ChangelogPage() {
   return (
     <main className="min-h-screen bg-[#FBFBFA] dark:bg-slate-900 transition-colors selection:bg-blue-100 dark:selection:bg-blue-900">
-      <Navigation />
-
       {/* Hero Section */}
       <section className="relative pt-32 pb-20 overflow-hidden">
         {/* Decorative Background Elements */}
@@ -228,7 +224,6 @@ export default function ChangelogPage() {
         </div>
       </section>
 
-      <FooterSection />
     </main>
   );
 }

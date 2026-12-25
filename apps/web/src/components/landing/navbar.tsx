@@ -3,7 +3,18 @@
 import React from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Code2, ArrowRight, Menu, X } from 'lucide-react';
+import { ArrowRight, Menu, X } from 'lucide-react';
+
+/**
+ * Brand Avatar - displays user photo as brand icon
+ */
+const BrandIcon = () => (
+  <img
+    src="/brand-avatar.jpg"
+    alt="Brand Avatar"
+    className="w-9 h-9 rounded-xl object-cover shadow-md"
+  />
+);
 
 export function Navbar() {
   const [isOpen, setIsOpen] = React.useState(false);
@@ -12,11 +23,9 @@ export function Navbar() {
     <header className="sticky top-0 z-50 bg-[#FBFBFA]/80 dark:bg-[#0A192F]/80 backdrop-blur-md border-b border-black/5 dark:border-white/10 transition-colors">
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
 
-        {/* Brand */}
+        {/* Brand - uses brand SVG matching favicon */}
         <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="w-9 h-9 rounded-xl bg-black dark:bg-sky-500 flex items-center justify-center text-white font-bold shadow-md transition-transform group-hover:scale-105">
-            <Code2 className="w-5 h-5" />
-          </div>
+          <BrandIcon />
           <span className="font-extrabold text-lg tracking-tight text-black dark:text-white">Codeophobia</span>
         </Link>
 

@@ -16,7 +16,6 @@
  * 11. Final CTA Section
  * 12. Footer
  */
-import { Navigation } from '@/components/landing/navigation';
 import { HeroSection } from '@/components/landing/hero-section';
 import { ProblemSection } from '@/components/landing/problem-section';
 import { EcosystemSection } from '@/components/landing/ecosystem-section';
@@ -27,12 +26,10 @@ import { SocraticAiMentorSection } from '@/components/landing/socratic-ai-mentor
 import { AiCodeReviewSection } from '@/components/landing/ai-code-review';
 import { DeveloperPassportSection } from '@/components/landing/developer-passport-section';
 import { FinalCtaSection } from '@/components/landing/final-cta-section';
-import { FooterSection } from '@/components/landing/footer-section';
 
 export default function HomePage() {
   return (
     <main className="flex flex-col min-h-screen bg-white dark:bg-slate-900 transition-colors">
-      <Navigation />
       <HeroSection />
       <ProblemSection />
       <EcosystemSection />
@@ -43,7 +40,6 @@ export default function HomePage() {
       <AiCodeReviewSection />
       <DeveloperPassportSection />
       <FinalCtaSection />
-      <FooterSection />
     </main>
   );
 }

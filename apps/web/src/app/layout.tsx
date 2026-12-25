@@ -5,6 +5,14 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'Codeophobia',
   description: 'AI-Powered Developer Learning & Engineering Simulation Ecosystem',
+  icons: {
+    icon: [
+      {
+        url: '/brand-avatar.jpg',
+        type: 'image/jpeg',
+      },
+    ],
+  },
 };
 
 /**

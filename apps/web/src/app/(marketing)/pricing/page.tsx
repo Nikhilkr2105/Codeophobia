@@ -5,8 +5,6 @@
  * Premium pricing tiers and plan comparison per CODEOPHOBIA PREMIUM SAAS WEBSITE REDESIGN brief.
  */
 import { motion } from 'framer-motion';
-import { Navigation } from '@/components/landing/navigation';
-import { FooterSection } from '@/components/landing/footer-section';
 
 function PricingTier({
   name,
@@ -108,7 +106,6 @@ export default function PricingPage() {
 
   return (
     <main className="flex flex-col min-h-screen bg-white dark:bg-slate-900 transition-colors">
-      <Navigation />
       <section id="pricing" className="py-32 px-6 bg-white text-[#19183B] dark:bg-slate-900 dark:text-white transition-colors">
         <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-3xl mx-auto mb-24">
@@ -143,7 +140,6 @@ export default function PricingPage() {
           </div>
         </div>
       </section>
-      <FooterSection />
     </main>
   );
 }

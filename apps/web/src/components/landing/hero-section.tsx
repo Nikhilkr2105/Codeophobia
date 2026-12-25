@@ -146,7 +146,7 @@ export function HeroSection() {
       </div>
 
       {/* Main Container */}
-      <div className="max-w-6xl mx-auto w-full text-center space-y-10 relative z-10 px-4 sm:px-8">
+      <div className="max-w-6xl mx-auto w-full text-center space-y-10 relative z-10 px-4 sm:px-8 mt-12 sm:mt-16">
 
         {/* Main Hero Wrapper with ARC Arranged Floating Badges */}
         <div className="relative py-4 min-h-[220px] sm:min-h-[260px] flex items-center justify-center">
