@@ -128,6 +128,29 @@
 - No actual database schema applied to PostgreSQL
 - `init_db_engine()` creates connection but tables are not auto-created
 
+### 3.1 Ignitio-Inspired Design Implementation
+
+**Design System Applied to Auth Pages:**
+
+| Page | Location | Design Elements | Status |
+|------|----------|-----------------|--------|
+| Login | `apps/web/src/app/(auth)/login/page.tsx` | Split-layout, navy gradient, geometric SVGs, "Tutorials End...Engineering Begins" tagline | ✅ Implemented |
+| Signup | `apps/web/src/app/(auth)/signup/page.tsx` | Consistent split-layout, feature list, matching brand styling | ✅ Implemented |
+| Onboarding | `apps/web/src/app/(auth)/onboarding/page.tsx` | Premium card stepper, JWT auth, 5-step flow | ✅ Implemented |
+
+**CSS Color Tokens (globals.css):**
+```css
+--color-cream: #F9EBE0;                /* Warm cream background */
+--color-primary-text: #19183B;         /* Deep navy text */
+--color-secondary-text: #373677;       /* Muted navy text */
+--color-cta-primary: #00A9FF;         /* Electric blue CTA */
+--color-cta-dark: #0077CC;            /* Darker blue CTA hover */
+--color-midnight: #0A192F;             /* Dark background */
+--color-navy: #0F172A;                /* Navy background */
+--color-deep: #19183B;                /* Deepest navy */
+--color-electric: #0EA5E9;            /* Electric highlight */
+```
+
 ---
 
 ## 4. Onboarding Flow Validation
