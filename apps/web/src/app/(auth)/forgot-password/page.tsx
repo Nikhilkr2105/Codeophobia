@@ -2,11 +2,12 @@
    Form to request a password reset link via email.
    Connects to POST /api/v1/auth/forgot-password backend endpoint.
    Aligns with api.md endpoint contracts and design system tokens.
+   Supports CSRF token validation and reset token cookie.
 */
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
@@ -29,6 +30,7 @@ export default function ForgotPasswordPage() {
   const [isSuccess, setIsSuccess] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
+  const [csrfToken, setCsrfToken] = useState<string | null>(null);
 
   // Form state
   const {
@@ -39,6 +41,19 @@ export default function ForgotPasswordPage() {
     resolver: zodResolver(ForgotPasswordSchema),
   });
 
+  // Extract CSRF token from cookies on mount
+  useEffect(() => {
+    const getCsrfToken = () => {
+      const cookies = document.cookie.split(';').reduce((acc, cookie) => {
+        const [name, value] = cookie.trim().split('=');
+        acc[name] = value;
+        return acc;
+      }, {} as Record<string, string>);
+      return cookies.csrf_token || null;
+    };
+    setCsrfToken(getCsrfToken());
+  }, []);
+
   // Request password reset
   const onSubmit = async (data: ForgotPasswordFormValues) => {
     setIsLoading(true);
@@ -48,6 +63,7 @@ export default function ForgotPasswordPage() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
         },
         body: JSON.stringify({
           email: data.email,
@@ -67,10 +83,15 @@ export default function ForgotPasswordPage() {
         return;
       }
 
-      // Show success state with the submitted email
+      // Show success state - reset token cookie was set by backend
       setEmail(data.email);
       setIsSuccess(true);
       setIsLoading(false);
+
+      // Reset form after short delay
+      setTimeout(() => {
+        router.push('/login');
+      }, 2000);
     } catch (error: any) {
       console.error('Forgot password error:', error);
       toast({
@@ -157,9 +178,7 @@ export default function ForgotPasswordPage() {
                   <Loader2 className="w-4 h-4 animate-spin" />
                   <span>Sending reset link...</span>
                 </div>
-              ) : (
-                'Send Reset Link'
-              )}
+              ) : ('Send Reset Link'))
             </button>
           </form>
 
@@ -172,6 +191,9 @@ export default function ForgotPasswordPage() {
               >
                 Sign in
               </Link>
+            </p>
+            <p className="text-xs text-[--color-secondary-text] text-center mt-2">
+              A reset link will be sent to your email. Check your inbox (and spam folder).
             </p>
           </div>
         </div>

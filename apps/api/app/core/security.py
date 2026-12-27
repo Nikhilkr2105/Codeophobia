@@ -9,6 +9,7 @@ import secrets
 import time
 from datetime import datetime, timedelta, timezone
 
+from fastapi import Request, Header, HTTPException, status
 from jose import ExpiredSignatureError, jwt as jose_jwt
 from jose.exceptions import JWTClaimsError
 from pydantic import BaseModel, Field
@@ -16,6 +17,58 @@ from sqlalchemy import select
 
 from app.core.config import settings
 from app.models.user import Learner
+
+
+def verify_csrf_token(
+    request: Request,
+    csrf_token: str | None = Header(None, alias="X-CSRF-Token"),
+) -> bool:
+    """Verify CSRF token from request header against cookie-stored token.
+
+    Compares the CSRF token submitted in a form/header with the one
+    stored in the HttpOnly cookie set during login. This prevents
+    cross-site request forgery attacks on state-changing endpoints.
+
+    Args:
+        request: FastAPI Request object to extract cookies from
+        csrf_token: CSRF token from X-CSRF-Token header (optional, also
+            checked from form data)
+
+    Returns:
+        True if CSRF token is valid, raises HTTPException otherwise
+
+    Raises:
+        HTTPException: If CSRF token is missing or invalid
+    """
+    # Get the cookie-stored CSRF token
+    stored_csrf = request.cookies.get("csrf_token")
+
+    if not stored_csrf:
+        from fastapi import HTTPException
+
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="CSRF token missing",
+        )
+
+    if not csrf_token:
+        from fastapi import HTTPException
+
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="CSRF token not provided",
+        )
+
+    # Compare tokens using constant-time comparison
+    if secrets.compare_digest(str(csrf_token), str(stored_csrf)):
+        return True
+
+    from fastapi import HTTPException
+
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Invalid CSRF token",
+    )
 
 
 class Argon2idHasher:

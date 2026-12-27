@@ -3,6 +3,7 @@
 Implemented with Argon2id hashing and JWT issuance per ``security.md``.
 Handles user registration with password hashing, login with credential verification,
 token refresh rotation, and logout with token blacklisting.
+Also supports cookie-based authentication with CSRF protection.
 """
 
 from __future__ import annotations
@@ -10,6 +11,7 @@ from __future__ import annotations
 import secrets
 from datetime import datetime, timedelta, timezone
 
+from fastapi import Response
 from jose import jwt as jose_jwt
 from jose.exceptions import JWTClaimsError
 from sqlalchemy import select
@@ -121,16 +123,19 @@ class AuthService:
     async def login(
         email: str,
         password: str,
+        response: Response | None = None,
         remember_me: bool = False,
     ) -> dict:
         """Authenticate user login with Argon2id password verification.
 
         Verifies credentials against stored Argon2id hash, tracks login attempts,
-        and issues fresh JWT tokens on successful authentication.
+        issues fresh JWT tokens on successful authentication, and sets HttpOnly
+        cookies for session management with CSRF protection.
 
         Args:
             email: User email address
             password: Plaintext password to verify
+            response: FastAPI Response object to set cookies
             remember_me: If True, extends refresh token expiry
 
         Returns:
@@ -178,7 +183,54 @@ class AuthService:
             # Create authentication tokens with rotation
             tokens = create_tokens(user_id=user.id, email=user.email)
 
-            # Return authentication response
+            # Set HttpOnly, Secure cookies for session management
+            # Access token cookie: 15-minute expiry
+            # Refresh token cookie: 7-day expiry
+            access_token_expires = settings.access_token_expire_minutes * 60
+            refresh_token_expires = settings.refresh_token_expire_days * 24 * 60 * 60
+
+            response.set_cookie(
+                key="access_token",
+                value=tokens["access_token"],
+                expires=access_token_expires,
+                max_age=access_token_expires,
+                path="/api/v1/auth/",
+                domain=None,
+                secure=settings.app_env != "development",
+                httponly=True,
+                samesite="lax" if settings.app_env == "development" else "strict",
+                v8nsecure=settings.app_env != "development",
+            )
+
+            response.set_cookie(
+                key="refresh_token",
+                value=tokens["refresh_token"],
+                expires=refresh_token_expires,
+                max_age=refresh_token_expires,
+                path="/api/v1/auth/",
+                domain=None,
+                secure=settings.app_env != "development",
+                httponly=True,
+                samesite="lax" if settings.app_env == "development" else "strict",
+                v8nsecure=settings.app_env != "development",
+            )
+
+            # Set CSRF token cookie for subsequent POST requests
+            csrf_token = secrets.token_hex(32)
+            response.set_cookie(
+                key="csrf_token",
+                value=csrf_token,
+                expires=refresh_token_expires,
+                max_age=refresh_token_expires,
+                path="/api/v1/auth/",
+                domain=None,
+                secure=settings.app_env != "development",
+                httponly=False,
+                samesite="lax" if settings.app_env == "development" else "strict",
+                v8nsecure=settings.app_env != "development",
+            )
+
+            # Return authentication response (tokens also in body for convenience)
             user_profile = UserProfileSchema(
                 id=str(user.id),
                 email=user.email,
@@ -198,6 +250,7 @@ class AuthService:
                 "token_type": tokens["token_type"],
                 "expires_in": tokens["expires_in"],
                 "user": user_profile.model_dump(),
+                "csrf_token": csrf_token,
             }
 
     @staticmethod
@@ -274,15 +327,17 @@ class AuthService:
 
     @staticmethod
     async def logout(
-        refresh_token: str,
+        response: Response | None = None,
+        refresh_token: str | None = None,
     ) -> dict:
         """Logout and invalidate refresh token.
 
         Adds the refresh token to the blacklist (in-memory for dev,
         Redis in production) to prevent reuse. Also invalidates the
-        corresponding access token.
+        corresponding access token. Clears authentication cookies.
 
         Args:
+            response: FastAPI Response object to clear cookies
             refresh_token: Valid JWT refresh token to invalidate
 
         Returns:
@@ -291,17 +346,58 @@ class AuthService:
         Raises:
             ValueError: If refresh token is invalid or already revoked
         """
+        # Clear authentication cookies
+        if response is not None:
+            response.set_cookie(
+                key="access_token",
+                value="",
+                expires=0,
+                max_age=0,
+                path="/api/v1/auth/",
+                domain=None,
+                secure=settings.app_env != "development",
+                httponly=True,
+                samesite="strict",
+                v8nsecure=settings.app_env != "development",
+            )
+
+            response.set_cookie(
+                key="refresh_token",
+                value="",
+                expires=0,
+                max_age=0,
+                path="/api/v1/auth/",
+                domain=None,
+                secure=settings.app_env != "development",
+                httponly=True,
+                samesite="strict",
+                v8nsecure=settings.app_env != "development",
+            )
+
+            response.set_cookie(
+                key="csrf_token",
+                value="",
+                expires=0,
+                max_age=0,
+                path="/api/v1/auth/",
+                domain=None,
+                secure=settings.app_env != "development",
+                httponly=False,
+                samesite="strict",
+                v8nsecure=settings.app_env != "development",
+            )
+
         # Verify the refresh token first to get user info
         try:
-            payload = JWTManager.decode_token(refresh_token)
+            payload = JWTManager.decode_token(refresh_token) if refresh_token else None
         except ValueError:
             raise ValueError("Invalid refresh token")
 
-        token_type = payload.get("type")
+        token_type = payload.get("type") if payload else None
         if token_type != "refresh":
             raise ValueError("Invalid token type - expected refresh token")
 
-        subject = payload.get("sub")
+        subject = payload.get("sub") if payload else None
         if not subject:
             raise ValueError("Refresh token missing subject")
 
@@ -323,15 +419,20 @@ class AuthService:
         }
 
     @staticmethod
-    async def forgot_password(email: str) -> dict:
+    async def forgot_password(
+        email: str,
+        response: Response | None = None,
+    ) -> dict:
         """Handle password reset request.
 
         Generates a password reset token and sends it via email to the
         registered address. In production, this would integrate with an
         email service (SendGrid, SES, etc.).
+        Sets a reset_token cookie for browser-based password reset flow.
 
         Args:
             email: User email address associated with the account
+            response: FastAPI Response object to set cookies
 
         Returns:
             Dictionary with success status (no info leaked about non-existent users)
@@ -348,6 +449,21 @@ class AuthService:
             subject=f"reset:{email}",
             expires_delta=timedelta(hours=1),
         )
+
+        # Set reset token cookie for browser-based password reset flow
+        if response is not None:
+            response.set_cookie(
+                key="reset_token",
+                value=reset_token,
+                expires=3600,  # 1 hour expiry
+                max_age=3600,
+                path="/api/v1/auth/",
+                domain=None,
+                secure=settings.app_env != "development",
+                httponly=True,
+                samesite="lax" if settings.app_env == "development" else "strict",
+                v8nsecure=settings.app_env != "development",
+            )
 
         # TODO: Integrate with email service to send reset link
         # e.g., sendgrid.send(email=email, template="password_reset", token=reset_token)

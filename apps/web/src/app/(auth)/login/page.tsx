@@ -84,14 +84,12 @@ export default function LoginPage() {
       }
 
       if (result.access_token && result.user) {
-        const tokenData = {
-          access_token: result.access_token,
-          refresh_token: result.refresh_token,
-          token_type: result.token_type,
-          expires_in: result.expires_in,
+        // Tokens are now stored in HttpOnly cookies by the backend
+        // Only store user profile in localStorage for UI convenience
+        const userData = {
           user: result.user,
         };
-        localStorage.setItem('codeophobia_auth', JSON.stringify(tokenData));
+        localStorage.setItem('codeophobia_user', JSON.stringify(userData));
 
         setIsLoading(false);
 
