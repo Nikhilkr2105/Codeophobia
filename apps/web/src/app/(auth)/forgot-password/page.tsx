@@ -178,7 +178,9 @@ export default function ForgotPasswordPage() {
                   <Loader2 className="w-4 h-4 animate-spin" />
                   <span>Sending reset link...</span>
                 </div>
-              ) : ('Send Reset Link'))
+              ) : (
+                'Send Reset Link'
+              )}
             </button>
           </form>
 

@@ -1,9 +1,20 @@
 'use client';
 
+import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Sparkles, ShieldCheck, Clock, Users, Globe, Code, Play } from 'lucide-react';
+import { VideoModal } from '@/components/landing/VideoModal';
 
 export function FinalCtaSection() {
+  const [isVideoModalOpen, setIsVideoModalOpen] = React.useState(false);
+
+  const handleOpenVideoModal = () => {
+    setIsVideoModalOpen(true);
+  };
+
+  const handleCloseVideoModal = () => {
+    setIsVideoModalOpen(false);
+  };
   const stats = [
     { value: '10M+', label: 'Lines of code practiced', icon: Code, color: 'text-[#00A9FF]' },
     { value: '250K+', label: 'Students trained', icon: Users, color: 'text-violet-500' },
@@ -102,10 +113,21 @@ export function FinalCtaSection() {
             Start Free Trial
             <ArrowRight className="w-5 h-5 ml-2 transition-transform group-hover:translate-x-1" />
           </a>
-          <button className="group inline-flex items-center justify-center w-full sm:w-auto px-8 py-4 text-white font-semibold rounded-2xl border-2 border-white/30 hover:bg-white/20 transition-all">
+          <button
+            onClick={handleOpenVideoModal}
+            className="group inline-flex items-center justify-center w-full sm:w-auto px-8 py-4 text-white font-semibold rounded-2xl border-2 border-white/30 hover:bg-white/20 transition-all"
+          >
             Watch Demo
             <Play className="w-5 h-5 ml-2" />
           </button>
+          {isVideoModalOpen && (
+            <VideoModal
+              isOpen={isVideoModalOpen}
+              onClose={handleCloseVideoModal}
+              videoSrc="/videos/codeophobia-demo.mp4"
+              videoTitle="Codeophobia Demo"
+            />
+          )}
         </motion.div>
 
         {/* Trust Elements */}

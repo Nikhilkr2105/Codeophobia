@@ -15,6 +15,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Loader2, CheckCircle, AlertCircle, GraduationCap, Brain, Clock, User } from 'lucide-react';
 import { useToast } from '@/lib/toast';
+import { supabase, saveSessionToStorage } from '@/lib/supabase';
 
 const getAuthToken = (): string | null => {
   if (typeof window === 'undefined') return null;
@@ -28,6 +29,15 @@ const getAuthToken = (): string | null => {
     }
   }
   return null;
+};
+
+const checkSupabaseSession = async (): Promise<boolean> => {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session) {
+    saveSessionToStorage(session);
+    return true;
+  }
+  return false;
 };
 
 const OnboardingSchema = z.object({
@@ -80,11 +90,31 @@ export default function OnboardingPage() {
 
   useEffect(() => {
     const token = getAuthToken();
-    if (!token) {
+
+    // Check for Supabase session first (handles OAuth callback cases)
+    const checkExistingSession = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        saveSessionToStorage(session);
+        // Redirect to dashboard if onboarding is complete, otherwise stay on onboarding
+        if (session.user?.user_metadata?.onboarding_complete) {
+          router.push('/dashboard');
+        } else {
+          setIsCheckingAuth(false);
+        }
+        return;
+      }
+
+      // Fall back to localStorage token (legacy)
+      if (token) {
+        setIsCheckingAuth(false);
+        return;
+      }
+
+      // No session found, redirect to login
       router.push('/login');
-    } else {
-      setIsCheckingAuth(false);
-    }
+    };
+    checkExistingSession();
   }, [router]);
 
   if (isCheckingAuth) {
@@ -131,31 +161,41 @@ export default function OnboardingPage() {
     }
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/onboarding/complete`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-        body: JSON.stringify({
+      // 1. Update user metadata in Supabase directly
+      // This bypasses the need for the FastAPI backend if it's down
+      const { data: updateData, error: updateError } = await supabase.auth.updateUser({
+        data: {
+          onboarding_complete: true,
           experience_level: data.experience_level,
-          interests: data.learning_interests,
+          learning_interests: data.learning_interests,
           career_goals: data.career_goals,
           weekly_commitment_hours: data.weekly_commitment_hours,
-        }),
+          full_name: data.full_name,
+        }
       });
 
-      const result = await response.json();
+      if (updateError) {
+        throw updateError;
+      }
 
-      if (!response.ok) {
-        const errorMessage = result.detail || 'Failed to complete onboarding. Please try again.';
-        toast({
-          title: 'Onboarding Failed',
-          description: errorMessage,
-          variant: 'destructive',
+      // 2. Try to notify the backend, but don't fail if it's down
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/onboarding/complete`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            experience_level: data.experience_level,
+            interests: data.learning_interests,
+            career_goals: data.career_goals,
+            weekly_commitment_hours: data.weekly_commitment_hours,
+          }),
         });
-        setIsLoading(false);
-        return;
+        // We ignore the response here because we've already updated Supabase
+      } catch (e) {
+        console.warn('Backend onboarding notification failed, but Supabase was updated:', e);
       }
 
       toast({
@@ -163,22 +203,36 @@ export default function OnboardingPage() {
         description: 'Welcome to Codeophobia! Your profile has been set up.',
       });
 
+      // 3. Update localStorage
       const authData = localStorage.getItem('codeophobia_auth');
       if (authData) {
         try {
           const parsed = JSON.parse(authData);
+          const updatedUser = {
+            ...parsed.user,
+            onboarding_complete: true,
+            experience_level: data.experience_level,
+            learning_interests: data.learning_interests,
+            career_goals: data.career_goals,
+            weekly_commitment_hours: data.weekly_commitment_hours,
+            name: data.full_name || parsed.user.name,
+          };
+
           localStorage.setItem('codeophobia_auth', JSON.stringify({
             ...parsed,
-            user: {
-              ...parsed.user,
-              onboarding_complete: true,
-            },
+            user: updatedUser,
           }));
-        } catch {}
+
+          localStorage.setItem('codeophobia_user', JSON.stringify({
+            user: updatedUser,
+          }));
+        } catch (e) {
+          console.error('Error updating localStorage:', e);
+        }
       }
 
       setIsLoading(false);
-      router.push('/');
+      router.push('/dashboard');
     } catch (error: any) {
       console.error('Onboarding error:', error);
       toast({
@@ -307,17 +361,17 @@ export default function OnboardingPage() {
                   <input
                     id="full_name"
                     type="text"
-                    {...register('full_name', { required: 'Full name is required' })}
+                    {...register('full_name')}
+                    suppressHydrationWarning
                     className="w-full px-4 py-3.5 rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[--color-electric] focus:border-[--color-electric] transition-colors"
                     placeholder="Nikhil Sharma"
-                    required
                   />
                   {errors.full_name && (
                     <p className="text-sm text-red-500">{errors.full_name.message}</p>
                   )}
                 </div>
 
-                <button type="submit" className="w-full px-6 py-3.5 rounded-xl text-white font-medium bg-gradient-to-r from-[--color-electric] to-[--color-cta-dark] hover:from-[--color-cta-primary] hover:to-[--color-cta-dark] transition-all shadow-lg hover:shadow-xl transform hover:scale-[1.02]">
+                <button type="button" onClick={() => setStep(2)} className="w-full px-6 py-3.5 rounded-xl text-white font-medium bg-gradient-to-r from-[--color-electric] to-[--color-cta-dark] hover:from-[--color-cta-primary] hover:to-[--color-cta-dark] transition-all shadow-lg hover:shadow-xl transform hover:scale-[1.02]">
                   Next: Experience Level
                 </button>
               </form>
@@ -345,14 +399,10 @@ export default function OnboardingPage() {
                           type="radio"
                           checked={selected}
                           onChange={() => {}}
-                          className="w-4 h-4 text-[--color-electric] cursor-pointer"
-                          name="experience_level"
+                          className="w-4 h-4 opacity-0 cursor-pointer"
                         />
-                        <div className="flex-1">
-                          <span className="font-medium capitalize">{level}</span>
-                          <span className="text-xs opacity-50"> level</span>
-                        </div>
-                        <div className={`w-3 h-3 rounded-full transition-colors ${selected ? 'bg-[--color-electric]' : 'bg-gray-300 dark:bg-gray-600'}`} />
+                        <div className={`flex-1 select-none ${selected ? 'text-[--color-electric]' : 'text-[--color-primary-text]'} relative before:absolute before:top-1/2 before:-translate-y-1/2 before:w-3 before:h-3 before:rounded-full before:bg-gray-300 dark:bg-gray-600 before:transition-colors before:checked:${selected ? 'before:bg-[--color-electric]' : ''}`} />
+                        <span className="font-medium capitalize select-none">{level}</span>
                       </label>
                     );
                   })}
@@ -362,7 +412,7 @@ export default function OnboardingPage() {
                   <button type="button" onClick={() => setStep(1)} className="px-6 py-3 rounded-xl text-[--color-secondary-text] dark:text-gray-400 hover:text-[--color-electric] transition-colors">
                     Back
                   </button>
-                  <button type="submit" className="flex-1 px-6 py-3.5 rounded-xl text-white font-medium bg-gradient-to-r from-[--color-electric] to-[--color-cta-dark] hover:from-[--color-cta-primary] hover:to-[--color-cta-dark] transition-all shadow-lg hover:shadow-xl transform hover:scale-[1.02]">
+                  <button type="button" onClick={() => setStep(3)} className="flex-1 px-6 py-3.5 rounded-xl text-white font-medium bg-gradient-to-r from-[--color-electric] to-[--color-cta-dark] hover:from-[--color-cta-primary] hover:to-[--color-cta-dark] transition-all shadow-lg hover:shadow-xl transform hover:scale-[1.02]">
                     Next: Learning Interests
                   </button>
                 </div>
@@ -408,7 +458,10 @@ export default function OnboardingPage() {
                   <button
                     type="button"
                     disabled={watchedInterests.length === 0}
-                    onClick={() => setValue('learning_interests', watchedInterests, { shouldValidate: true })}
+                    onClick={() => {
+                      setValue('learning_interests', watchedInterests, { shouldValidate: true });
+                      setStep(4);
+                    }}
                     className="flex-1 px-6 py-3.5 rounded-xl text-white font-medium bg-gradient-to-r from-[--color-electric] to-[--color-cta-dark] hover:from-[--color-cta-primary] hover:to-[--color-cta-dark] transition-all shadow-lg hover:shadow-xl transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Continue
@@ -449,15 +502,14 @@ export default function OnboardingPage() {
                   })}
                 </div>
 
-                <div className="mt-4 text-center">
-                  <button type="button" onClick={() => setStep(3)} className="text-[--color-secondary-text] dark:text-gray-400 text-sm hover:text-[--color-electric] transition-colors">
-                    ← Back
+                <div className="flex gap-3 justify-between">
+                  <button type="button" onClick={() => setStep(3)} className="px-6 py-3 rounded-xl text-[--color-secondary-text] dark:text-gray-400 hover:text-[--color-electric] transition-colors">
+                    Back
+                  </button>
+                  <button type="submit" className="w-full px-6 py-3.5 rounded-xl text-white font-medium bg-gradient-to-r from-[--color-electric] to-[--color-cta-dark] hover:from-[--color-cta-primary] hover:to-[--color-cta-dark] transition-all shadow-lg hover:shadow-xl transform hover:scale-[1.02]">
+                    Next: Weekly Commitment
                   </button>
                 </div>
-
-                <button type="submit" className="w-full px-6 py-3.5 rounded-xl text-white font-medium bg-gradient-to-r from-[--color-electric] to-[--color-cta-dark] hover:from-[--color-cta-primary] hover:to-[--color-cta-dark] transition-all shadow-lg hover:shadow-xl transform hover:scale-[1.02]">
-                  Next: Weekly Commitment
-                </button>
               </form>
             )}
 

@@ -236,6 +236,7 @@ export function HeroSection() {
               <ArrowRight className="w-5 h-5 ml-2 transition-transform group-hover:translate-x-1" />
             </span>
           </Link>
+          <span className="text-sm text-white/80 font-medium mt-1">No card needed</span>
           <button
             onClick={handleOpenVideoModal}
             className="group inline-flex items-center justify-center w-full sm:w-auto px-10 py-5 text-[#19183B] dark:text-white font-bold rounded-2xl bg-white/50 dark:bg-slate-800/50 backdrop-blur-md border border-slate-200 dark:border-slate-700 hover:border-blue-500/50 dark:hover:border-blue-500/50 shadow-sm transition-all text-lg"
