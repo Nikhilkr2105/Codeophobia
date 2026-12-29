@@ -279,6 +279,7 @@ export default function SignupPage() {
                   id="full_name"
                   type="text"
                   {...register('full_name')}
+                  suppressHydrationWarning
                   className="w-full px-4 py-3.5 rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[--color-electric] focus:border-[--color-electric] transition-colors"
                   placeholder="Nikhil Sharma"
                 />
@@ -300,6 +301,7 @@ export default function SignupPage() {
                     id="email"
                     type="email"
                     {...register('email')}
+                    suppressHydrationWarning
                     className="w-full px-4 py-3.5 rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[--color-electric] focus:border-[--color-electric] transition-colors"
                     placeholder="nikhil@example.com"
                   />
@@ -322,6 +324,7 @@ export default function SignupPage() {
                     id="password"
                     type="password"
                     {...register('password')}
+                    suppressHydrationWarning
                     className="w-full px-4 py-3.5 rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[--color-electric] focus:border-[--color-electric] transition-colors"
                     placeholder="••••••••"
                   />
